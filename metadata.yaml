@@ -1,0 +1,70 @@
+﻿name: astrbot_plugin_breeze_voice
+display_name: 小夏的声音
+short_desc: 让机器人会自己开口说话。支持 BreezeBlue 和 OpenAI 兼容接口，带频率限制、情绪联动、每日签到。
+desc: |
+  让机器人会自己开口说话，而不是只有你命令它才说。
+
+  【会自己说话】
+  聊天时它会自己判断这句话该不该念出来。太短的不念、太长的念不完、
+  带链接和代码的不念、发表情包的时候也不念。
+  合适的闲聊、关心、撒娇，就有机会变成语音。
+
+  【不会吵到你】
+  可以调概率，默认大概三条回复里有一条是语音。
+  还能设每小时、每天最多说几次，防止一直响。
+
+  【能接好几种语音服务】
+  · BreezeBlue 官方服务
+  · OpenAI 兼容接口（大多数自建语音服务都能用）
+  · 自定义接口（自己填地址，什么格式都能接）
+  在面板上点一下就能换，不用改代码。
+
+  【每天自动签到】
+  定时帮你领 BreezeBlue 的免费积分，领完能查余额。
+
+  【语音彩蛋 & 多音色】
+  触发词直接发预存语音（如「摸头」立刻放录音），零成本零延迟。
+  语气可换音色：开心、安慰、唱歌各用各的声音。
+
+  【还能手动控制】
+  想让它现在就说一句，发 /voice say 你好 就行。
+  也可以切换音色、试听、查看额度。
+version: "1.6.2"
+author: konghuerliu
+repo: ""
+astrbot_version: ">=4.24,<5"
+support_platforms:
+  - aiocqhttp
+  - qq_official
+  - webchat
+  - telegram
+  - discord
+tags:
+  - 语音
+  - TTS
+  - 文字转语音
+  - BreezeBlue
+  - Breeze Blue
+  - OpenAI兼容
+  - 拟人
+  - 签到
+help: |
+  装好后先填 API Key，然后就能用了。
+
+  常用指令：
+  /voice say 你好      让它立刻念一句
+  /voice on            打开自动语音
+  /voice off           关闭自动语音
+  /voice status        看当前状态
+  /voice list          看有哪些音色
+  /voice claim         手动签到
+  /voice egg           列出语音彩蛋触发词
+  /voice balance       查 API 余额
+  /voice credits       查网站积分
+
+  后台面板有四个页签：
+  状态（看用量、试听）、音色（挑声音）、签到（领积分）、设置（调概率）。
+views:
+  - name: voice
+    title: 小夏的声音
+    target: plugin_page

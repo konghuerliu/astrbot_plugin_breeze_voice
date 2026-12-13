@@ -1,0 +1,323 @@
+{
+  "provider": {
+    "description": "语音服务",
+    "hint": "breezeblue = 官方接口（用 xi-api-key，支持查余额和音色列表）；openai = OpenAI 兼容格式（/v1/audio/speech，兼容 one-api、new-api、LocalAI、GPT-SoVITS、Fish-Speech 等自建服务）；custom = 自己填 URL 和请求体模板，任何 HTTP 接口都能接。",
+    "type": "string",
+    "options": [
+      "breezeblue",
+      "openai",
+      "custom"
+    ],
+    "labels": [
+      "BreezeBlue（官方，推荐）",
+      "OpenAI 兼容（通用）",
+      "自定义 HTTP"
+    ],
+    "default": "breezeblue"
+  },
+  "enabled": {
+    "description": "概率出声（自动语音）",
+    "hint": "只管「回复按概率变语音」这条路。关掉后 <voice> 标签（模型自决）不受影响照常工作，/voice 指令和 LLM 工具也不受影响。",
+    "type": "bool",
+    "default": true
+  },
+  "api_key": {
+    "description": "API Key",
+    "hint": "BreezeBlue 填 brz_ 开头的；OpenAI 兼容服务填对应服务的 Key（本地服务可留空）。",
+    "type": "string",
+    "default": ""
+  },
+  "api_base": {
+    "description": "API 地址",
+    "hint": "BreezeBlue 填 https://api.breeze.blue；OpenAI 兼容填到域名或 /v1（如 https://api.openai.com 或 https://你的服务/v1）；custom 填完整请求地址。",
+    "type": "string",
+    "default": "https://api.breeze.blue"
+  },
+  "model": {
+    "description": "模型名",
+    "hint": "OpenAI 兼容必填（如 tts-1、gpt-4o-mini-tts，或自建服务的模型名）；BreezeBlue 可留空由服务端选。",
+    "type": "string",
+    "default": ""
+  },
+  "custom_body": {
+    "description": "自定义请求体模板（仅 custom）",
+    "hint": "JSON 模板，可用占位符 {text} {voice} {model} {language} {instructions}。例：{\"text\": \"{text}\", \"speaker\": \"{voice}\"}",
+    "type": "text",
+    "default": ""
+  },
+  "custom_headers": {
+    "description": "自定义请求头（仅 custom）",
+    "hint": "JSON 模板，可用占位符 {api_key}。留空则默认发 Authorization: Bearer {api_key}。例：{\"X-Api-Key\": \"{api_key}\"}",
+    "type": "text",
+    "default": ""
+  },
+  "send_instructions": {
+    "description": "向 OpenAI 兼容服务发送 instructions",
+    "hint": "标准 OpenAI 接口没有这个字段。只有当你的自建服务支持语气指令时才开启，否则可能报错。",
+    "type": "bool",
+    "default": false
+  },
+  "voice_id": {
+    "description": "默认音色 ID",
+    "hint": "形如 voc_xxxx。可在面板「音色」页搜索试听后一键设为默认。",
+    "type": "string",
+    "default": ""
+  },
+  "language_code": {
+    "description": "语言代码",
+    "hint": "ISO 639-1 两字母，中文填 zh。",
+    "type": "string",
+    "default": "zh"
+  },
+  "instructions": {
+    "description": "默认表演指令（语气/情绪）",
+    "hint": "每次合成都会带上，告诉模型这句话该怎么念。留空则不发送。",
+    "type": "text",
+    "default": "用温柔、自然、像在 QQ 里随口聊天的语气说，不要客服腔。"
+  },
+  "guidance_scale": {
+    "description": "指令遵循强度",
+    "hint": "1.0 ~ 10.0。越高越贴合 instructions，过高会显得夸张。",
+    "type": "float",
+    "default": 4.0
+  },
+  "speed": {
+    "description": "语速",
+    "hint": "0.5 ~ 2.0，1.0 为正常。",
+    "type": "float",
+    "default": 1.0
+  },
+  "probability": {
+    "description": "自动语音概率",
+    "hint": "0 ~ 1。0.35 表示约三分之一的合格回复会变成语音。0 表示不自动出声（只保留指令和工具）。",
+    "type": "float",
+    "default": 0.35
+  },
+  "max_chars": {
+    "description": "单条语音最大字数",
+    "hint": "超过这个长度的回复保持文字，不转语音。",
+    "type": "int",
+    "default": 120
+  },
+  "min_chars": {
+    "description": "单条语音最小字数",
+    "hint": "太短的回复（如「嗯」「好」）不值得合成。",
+    "type": "int",
+    "default": 4
+  },
+  "keep_text": {
+    "description": "保留原文字",
+    "hint": "开启后语音会和文字一起发；关闭则文字被语音替换（推荐关闭，更像真人）。",
+    "type": "bool",
+    "default": false
+  },
+  "cooldown_seconds": {
+    "description": "同会话冷却（秒）",
+    "hint": "同一个会话里两条语音之间至少间隔这么久。",
+    "type": "int",
+    "default": 60
+  },
+  "hourly_limit": {
+    "description": "每小时上限",
+    "hint": "全局每小时最多合成多少条语音。防止短时间把额度烧光。0 表示不限制。",
+    "type": "int",
+    "default": 6
+  },
+  "daily_limit": {
+    "description": "每日上限",
+    "hint": "全局每天最多合成多少条。0 表示不限制。",
+    "type": "int",
+    "default": 60
+  },
+  "smart_judge": {
+    "description": "启用智能判断",
+    "hint": "开启后，通过概率门槛的回复会再问一次当前会话的模型「这句话适合念出来吗」。更准，但每轮多一次模型调用，会增加延迟和费用。",
+    "type": "bool",
+    "default": false
+  },
+  "smart_judge_prompt": {
+    "description": "智能判断提示词",
+    "hint": "只在开启智能判断时使用。要求模型只回一个词。",
+    "type": "text",
+    "default": "判断下面这句话适不适合用语音念给用户听。适合用语音的是：日常闲聊、关心、情绪表达、撒娇、简短回应。不适合的是：代码、表格、列表、教程、链接、长解释、需要用户反复查看的内容。只回答 voice 或 text，不要解释。"
+  },
+  "emotion_link": {
+    "description": "情绪联动",
+    "hint": "接入「鱼的心」插件：只有心情波动明显时才出声。没装鱼的心则此项自动忽略。",
+    "type": "bool",
+    "default": false
+  },
+  "emotion_threshold": {
+    "description": "情绪触发阈值",
+    "hint": "心情强度（0~100）超过这个值才考虑出声。建议 60。",
+    "type": "int",
+    "default": 60
+  },
+  "skip_patterns": {
+    "description": "跳过规则（正则）",
+    "hint": "命中任意一条就保持文字。每行一条。默认已覆盖链接、代码块、进度提示等常见情况。",
+    "type": "list",
+    "default": [
+      "https?://",
+      "```",
+      "^\\s*[|\\-]{3,}",
+      "^\\s*\\d+[.、)]\\s",
+      "正在(生成|准备|处理|加载|下载|转码|查询|搜索)",
+      "请稍候|处理中|生成中|准备中|稍等"
+    ]
+  },
+  "group_whitelist": {
+    "description": "群白名单",
+    "hint": "只在这些群里自动出声。留空表示所有群都可以。多个群号用英文逗号分隔。",
+    "type": "string",
+    "default": ""
+  },
+  "claim_enabled": {
+    "description": "启用自动签到",
+    "hint": "每天定时领取 BreezeBlue 网站积分（免费额度）。需要在面板「签到」页导入登录 Cookie。注意：这和上面的 api_key 是两套东西，签到用网站登录态，合成语音用开发者 API Key。",
+    "type": "bool",
+    "default": true
+  },
+  "claim_time": {
+    "description": "签到时间",
+    "hint": "24 小时制 HH:MM。",
+    "type": "string",
+    "default": "08:10"
+  },
+  "claim_timezone": {
+    "description": "签到时区",
+    "type": "string",
+    "default": "Asia/Shanghai"
+  },
+  "admin_only_command": {
+    "description": "指令仅管理员可用",
+    "hint": "关闭后普通用户也能用 /voice say 等指令。",
+    "type": "bool",
+    "default": true
+  },
+  "tool_enabled": {
+    "description": "启用 LLM 说话工具",
+    "hint": "让模型自己决定什么时候用语音回复。关闭后模型看不到这个工具。",
+    "type": "bool",
+    "default": true
+  },
+  "segment_long": {
+    "type": "bool",
+    "description": "长文本自动分段合成（多条语音，v1.3.0）",
+    "default": true
+  },
+  "max_voice_parts": {
+    "type": "int",
+    "description": "最多分几段语音",
+    "default": 3,
+    "slider": {
+      "min": 1,
+      "max": 5,
+      "step": 1
+    }
+  },
+  "read_normalize": {
+    "type": "bool",
+    "description": "读法优化：数字/日期/金额/链接/emoji 口语化（v1.3.0）",
+    "default": true
+  },
+  "pron_dict": {
+    "type": "dict",
+    "description": "多音字/读音词典（原文→读法），如 {\"行\": \"型\"}",
+    "default": {}
+  },
+  "dynamic_tone": {
+    "type": "bool",
+    "description": "语气动态化：按情绪/节日/文本自动换语气（v1.3.0）",
+    "default": true
+  },
+  "tone_instructions": {
+    "type": "dict",
+    "description": "语气指令覆盖（语气名→指令）：happy/comfort/cute/gentle/serious/birthday/festival",
+    "default": {}
+  },
+  "tone_voice": {
+    "type": "dict",
+    "description": "语气→音色映射（语气名→voice_id）：happy/comfort/cute/gentle/serious/birthday/festival/sing（v1.5.0）。留空的语气用默认音色。",
+    "default": {}
+  },
+  "cache_enabled": {
+    "type": "bool",
+    "description": "合成缓存：同文本+音色复用音频不重复花钱（v1.3.0）",
+    "default": true
+  },
+  "cache_max_items": {
+    "type": "int",
+    "description": "缓存条数上限",
+    "default": 100,
+    "slider": {
+      "min": 20,
+      "max": 500,
+      "step": 10
+    }
+  },
+  "cache_ttl_days": {
+    "type": "int",
+    "description": "缓存保留天数",
+    "default": 7,
+    "slider": {
+      "min": 1,
+      "max": 90,
+      "step": 1
+    }
+  },
+  "birthday_enabled": {
+    "type": "bool",
+    "description": "生日语音彩蛋：当天自动送祝福（v1.3.0）",
+    "default": true
+  },
+  "egg_enabled": {
+    "type": "bool",
+    "description": "触发词语音彩蛋：命中触发词直接发预存 wav，零合成成本（v1.5.0）。规则在面板「彩蛋」页管理。",
+    "default": true
+  },
+  "ai_speak": {
+    "type": "bool",
+    "description": "模型自决（<voice> 标签想说就说）（v1.3.1）。与「概率出声」互相独立，可单独开、也可配合使用。",
+    "default": true
+  },
+  "ai_speak_prompt": {
+    "type": "text",
+    "description": "教 AI 说话的提示词（注入 system_prompt，告诉它什么时候用 <voice> 出声、什么时候忍住）（v1.5.1）。留空用内置默认；调教文案见插件目录《说话教学包.md》。",
+    "default": ""
+  },
+  "ai_speak_freedom": {
+    "type": "string",
+    "description": "AI 说话的自由度",
+    "default": "half",
+    "options": [
+      "full",
+      "half"
+    ],
+    "labels": [
+      "完全自由（只守限额）",
+      "半自由（守字数/带图规则）"
+    ]
+  },
+  "fallback_api_base": {
+    "type": "string",
+    "description": "备用语音服务地址（主服务失败自动切换，按 OpenAI 兼容调用；v1.4.0）",
+    "default": ""
+  },
+  "fallback_api_key": {
+    "type": "string",
+    "description": "备用服务 API Key",
+    "default": "",
+    "secret": true
+  },
+  "fallback_model": {
+    "type": "string",
+    "description": "备用服务模型名（留空用主模型）",
+    "default": ""
+  },
+  "fallback_voice_id": {
+    "type": "string",
+    "description": "备用服务音色（留空用默认音色）",
+    "default": ""
+  }
+}
